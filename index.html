@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An interactive learning website that explains interval trees with examples and visualizations." />
+  <title>Interval Tree Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#"><span class="brand-mark">IT</span><span>Interval Tree <b>Explorer</b></span></a>
+    <nav><a href="#learn">Learn</a><a href="#visualizer">Visualizer</a><a href="#complexity">Complexity</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DATA STRUCTURES · INTERACTIVE GUIDE</p>
+        <h1>Understand <span>Interval Trees</span>, visually.</h1>
+        <p class="hero-description">Explore how interval trees store ranges and quickly find intervals that overlap a query range. Insert your own intervals and watch the tree respond.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#visualizer">Try the visualizer <span>→</span></a>
+          <a class="text-link" href="#learn">Explore the concept</a>
+        </div>
+        <div class="hero-stats"><div><strong>O(log n)</strong><small>Typical balanced-tree search</small></div><div><strong>max</strong><small>Largest endpoint in a subtree</small></div></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of overlapping intervals">
+        <div class="art-label">INTERVALS ON A NUMBER LINE</div>
+        <div class="number-line"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+        <div class="range r1"><i></i><b>[2, 8]</b></div>
+        <div class="range r2"><i></i><b>[6, 13]</b></div>
+        <div class="range r3"><i></i><b>[11, 18]</b></div>
+        <div class="query-range"><i></i><b>Query [7, 12]</b></div>
+        <div class="overlap-note"><span></span> Overlapping region</div>
+      </div>
+    </section>
+
+    <section class="section" id="learn">
+      <div class="section-heading"><p class="eyebrow">01 / THE IDEA</p><h2>What is an Interval Tree?</h2><p>A tree data structure designed to store intervals and efficiently find which ones overlap a given interval.</p></div>
+      <div class="concept-grid">
+        <article class="concept-card"><div class="icon">↔</div><h3>Intervals</h3><p>An interval is a range between two endpoints. For example, <code>[4, 10]</code> includes every value from 4 through 10.</p></article>
+        <article class="concept-card"><div class="icon">⌘</div><h3>Binary Search Tree</h3><p>Each node stores an interval. Nodes are ordered by the low endpoint, just like keys in a binary search tree.</p></article>
+        <article class="concept-card"><div class="icon">M</div><h3>Maximum endpoint</h3><p>Every node stores <code>max</code>: the largest high endpoint in its entire subtree. This helps prune searches.</p></article>
+      </div>
+      <div class="definition-panel"><div class="definition-icon">i</div><div><h3>When do two intervals overlap?</h3><p>For closed intervals <code>[a, b]</code> and <code>[c, d]</code>, they overlap when <code>a ≤ d</code> and <code>c ≤ b</code>.</p><p class="muted">Example: [2, 8] overlaps [6, 11], but does not overlap [9, 12].</p></div></div>
+    </section>
+
+    <section class="section visualizer-section" id="visualizer">
+      <div class="section-heading"><p class="eyebrow">02 / TRY IT YOURSELF</p><h2>Interval Tree Visualizer</h2><p>Add intervals, search for overlaps, and inspect the tree's <code>max</code> values.</p></div>
+      <div class="workspace">
+        <aside class="controls">
+          <div class="control-block"><h3><span class="step">1</span> Insert an interval</h3>
+            <form id="insert-form" class="range-form">
+              <label>Low endpoint<input id="low-input" type="number" value="5" step="any" required /></label>
+              <label>High endpoint<input id="high-input" type="number" value="12" step="any" required /></label>
+              <button class="button primary full" type="submit">+ Insert interval</button>
+            </form>
+            <p class="hint">The low endpoint must be less than or equal to the high endpoint.</p>
+          </div>
+          <div class="control-block"><h3><span class="step">2</span> Search for overlaps</h3>
+            <form id="search-form" class="range-form">
+              <label>Query low<input id="query-low" type="number" value="7" step="any" required /></label>
+              <label>Query high<input id="query-high" type="number" value="10" step="any" required /></label>
+              <button class="button dark full" type="submit">Find overlapping intervals</button>
+            </form>
+            <p class="hint">The result highlights every stored interval that intersects the query.</p>
+          </div>
+          <div class="control-block compact"><div class="list-title"><h3>Stored intervals</h3><button id="reset-button" class="small-link" type="button">Reset example</button></div><div id="interval-list" class="interval-list"></div></div>
+        </aside>
+        <div class="visual-area">
+          <div class="visual-top"><div><h3>Tree structure</h3><p>Ordered by low endpoint · each node shows its max</p></div><div class="legend"><span><i class="dot normal"></i>Node</span><span><i class="dot match"></i>Overlap</span></div></div>
+          <div id="tree-container" class="tree-container"><p class="empty-state">Your tree will appear here.</p></div>
+          <div class="three-d-panel">
+            <div class="three-d-heading">
+              <div><h3>3D tree view</h3><p>Drag to rotate · Scroll to zoom · Teal nodes are overlaps</p></div>
+              <button id="reset-camera" class="small-link" type="button">Reset view</button>
+            </div>
+            <canvas id="tree-3d" aria-label="Interactive three-dimensional interval tree visualization"></canvas>
+          </div>
+          <div id="result-panel" class="result-panel" aria-live="polite"><strong>Ready to explore</strong><p>Search for a range to see which intervals overlap.</p></div>
+          <div class="numberline-panel"><h3>Intervals on a number line</h3><div id="timeline" class="timeline"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="complexity">
+      <div class="section-heading"><p class="eyebrow">03 / UNDER THE HOOD</p><h2>How does the search work?</h2><p>The <code>max</code> value helps the algorithm decide whether a subtree can contain an overlap.</p></div>
+      <div class="logic-grid">
+        <article class="logic-card"><span class="logic-number">01</span><h3>Check current node</h3><p>If the current interval overlaps the query interval, report it as a match.</p></article>
+        <article class="logic-card"><span class="logic-number">02</span><h3>Consider the left subtree</h3><p>If the left child's <code>max</code> is at least the query's low endpoint, the left subtree may contain an overlap.</p></article>
+        <article class="logic-card"><span class="logic-number">03</span><h3>Continue or prune</h3><p>If the left subtree cannot overlap, skip it and continue to the right subtree where appropriate.</p></article>
+      </div>
+      <div class="complexity-table-wrap"><h3>Time complexity</h3><table><thead><tr><th>Operation</th><th>Typical balanced interval tree</th><th>Note</th></tr></thead><tbody><tr><td>Search for one overlap</td><td><code>O(log n)</code></td><td>For a balanced tree</td></tr><tr><td>Report all overlaps</td><td><code>O(log n + k)</code></td><td>k is the number of reported intervals; depends on implementation</td></tr><tr><td>Insert / delete</td><td><code>O(log n)</code></td><td>With balancing and max updates</td></tr><tr><td>Space</td><td><code>O(n)</code></td><td>One node per stored interval</td></tr></tbody></table><p class="table-note">This learning visualizer uses an ordinary, unbalanced BST for clarity. Its height can become O(n) in the worst case, so its operations are not guaranteed to be logarithmic.</p></div>
+    </section>
+
+    <section class="takeaway"><p class="eyebrow">REMEMBER THIS</p><h2>Every node stores an interval and a <span>subtree maximum.</span></h2><p>The maximum endpoint is the key extra information that makes interval-tree searching efficient.</p><a href="#visualizer" class="button light">Practice with the visualizer ↑</a></section>
+  </main>
+  <footer><span>Interval Tree Explorer</span><span>Built for learning data structures · <span id="year"></span></span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
